@@ -11,8 +11,7 @@ from app_model.records import count_records, load_csv
 from app_model.schema import create_user_table
 from app_model.users import migrate_users_file
 
-DATA_FOLDER = Path("C:\\Users\\svija\\Downloads\\CST1510_CW2\\DATA").parent / "DATA"
-
+DATA_FOLDER = Path("DATA")
 
 if __name__ == "__main__":
     conn = connect_database()

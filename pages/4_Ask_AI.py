@@ -26,7 +26,7 @@ def find_api_key():
         return None
 
 
-st.title("Ask AI about your data")
+st.title("Ask AI")
 st.caption(f"Provider: {AI_PROVIDER}")
 
 api_key = find_api_key()
@@ -53,7 +53,7 @@ for message in st.session_state["chat"]:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
-question = st.chat_input("Ask a question about the data")
+question = st.chat_input("Ask me anything about the data, or anything else.")
 if question:
     with st.chat_message("user"):
         st.write(question)

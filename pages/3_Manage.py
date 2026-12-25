@@ -23,6 +23,9 @@ if df.empty:
 columns = get_columns(conn)
 is_number = {c: pd.api.types.is_numeric_dtype(df[c]) for c in columns}
 
+with st.expander("Show the current table (to find a row_id)"):
+    st.dataframe(df, hide_index=True)
+
 add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
 
 with add_tab:
@@ -34,8 +37,17 @@ with add_tab:
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            add_record(conn, values)
-            st.success("Row added.")
+            country = values["country"].strip()
+            if country == "":
+                st.error("Country cannot be empty.")
+            elif values["cases"] < 0:
+                st.error("Cases cannot be negative.")
+            elif country.lower() in df["country"].str.lower().values:
+                st.error("That country already exists.")
+            else:
+                values["country"] = country
+                add_record(conn, values)
+                st.success("Row added.")
 
 with edit_tab:
     row_id = st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id")
@@ -45,7 +57,11 @@ with edit_tab:
     else:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
-        if update_record(conn, int(row_id), column, new_value):
+        if column == "cases" and new_value < 0:
+            st.error("Cases cannot be negative.")
+        elif column == "country" and new_value.strip() == "":
+            st.error("Country cannot be empty.")
+        elif update_record(conn, int(row_id), column, new_value):
             st.success("Updated.")
         else:
             st.error("No row has that id.")

@@ -19,6 +19,20 @@ def is_valid_hash(password, hashed):
     except (ValueError, TypeError):
         return False
 
+class User:
+    """One user account."""
+
+    def __init__(self, username, role="user", password_hash=""):
+        self.username = username
+        self.role = role
+        self.password_hash = password_hash
+
+    def set_password(self, password):
+        self.password_hash = generate_hash(password)
+
+    def check_password(self, password):
+        return is_valid_hash(password, self.password_hash)
+
 
 def add_user(conn, username, password_hash, role="user"):
     conn.execute(
@@ -79,7 +93,9 @@ def register_user(conn, username, password, role="user"):
         return False, "Username already exists."
 
     try:
-        add_user(conn, username, generate_hash(password), role)
+        user = User(username, role)
+        user.set_password(password)
+        add_user(conn, user.username, user.password_hash, user.role)
         return True, "Registration successful."
     except sqlite3.IntegrityError:
         return False, "Username already exists."
@@ -94,7 +110,8 @@ def login_user(conn, username, password):
     if user is None:
         return False, "Invalid username or password."
 
-    if is_valid_hash(password, user[2]):
+    account = User(user[1], user[3], user[2])
+    if account.check_password(password):
         return True, "Login successful."
 
     return False, "Invalid username or password."
